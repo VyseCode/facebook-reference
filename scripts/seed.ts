@@ -144,9 +144,19 @@ const LISTINGS: { title: string; description: string; price: number; category: s
   { title: "Camping gear bundle — tent, packs, stove", description: "Everything for a weekend trip: 2-person tent, two 65L packs, stove, filters.", price: 260, category: "Sports", condition: "Good", location: "Denver" },
 ];
 
-async function upsert<T extends Record<string, unknown>>(model: { updateOne: (f: unknown, u: unknown, o?: unknown) => Promise<unknown>; findOne: (f: unknown) => { lean: () => Promise<T | null> } }, seedKey: string, doc: Record<string, unknown>): Promise<T> {
+async function upsert<T extends Record<string, unknown>>(model: { updateOne: (f: unknown, u: unknown, o?: unknown) => Promise<unknown>; findOne: (f: unknown) => { lean: () => Promise<T | null> } }, seedKey: string, doc: Record<string, unknown>, naturalKey?: Record<string, unknown>): Promise<T> {
   const { createdAt, updatedAt, ...rest } = doc as { createdAt?: Date; updatedAt?: Date; [k: string]: unknown };
-  await model.updateOne({ seedKey }, { $setOnInsert: { ...rest, seedKey } }, { upsert: true });
+  try {
+    await model.updateOne({ seedKey }, { $setOnInsert: { ...rest, seedKey } }, { upsert: true });
+  } catch (err) {
+    // A doc with the same natural unique key already exists (e.g. created via API during smoke).
+    // Adopt it by stamping the seedKey so re-runs stay idempotent.
+    if ((err as { code?: number }).code === 11000 && naturalKey) {
+      await model.updateOne(naturalKey, { $set: { seedKey } });
+    } else {
+      throw err;
+    }
+  }
   if (createdAt || updatedAt) {
     const set: Record<string, unknown> = {};
     if (createdAt) set.createdAt = createdAt;
@@ -197,7 +207,7 @@ async function main() {
     const [lo, hi] = pairKey(String(uid(a)), String(uid(b)));
     await upsert(Friendship as never, `friend:${a}-${b}`, {
       userA: new Types.ObjectId(lo), userB: new Types.ObjectId(hi), status: "accepted", requestedBy: uid(a),
-    });
+    }, { userA: new Types.ObjectId(lo), userB: new Types.ObjectId(hi) });
   }
   // Pending requests for maya: raj -> maya, noah -> maya (incoming); maya -> omar is accepted above, maya -> kenji accepted.
   for (const [from, to] of [["raj", "maya"], ["noah", "maya"]] as [string, string][]) {
@@ -228,7 +238,7 @@ async function main() {
     ["chess", "raj", "admin"], ["chess", "kenji", "member"], ["chess", "leo", "member"], ["chess", "hannah", "member"], ["chess", "sam", "member"],
   ];
   for (const [g, u, role] of memberships) {
-    await upsert(GroupMember as never, `gm:${g}:${u}`, { groupId: groupIds.get(g), userId: uid(u), role });
+    await upsert(GroupMember as never, `gm:${g}:${u}`, { groupId: groupIds.get(g), userId: uid(u), role }, { groupId: groupIds.get(g), userId: uid(u) });
   }
   // Recompute denormalized counts (owner function for the denormalized fields).
   for (const [key, gid] of groupIds) {
@@ -317,7 +327,7 @@ async function main() {
       used.add(rk);
       await upsert(Reaction as never, `reaction:${postId}:${rk}`, {
         postId, userId: uid(rk), type: pick([...reactionTypes]),
-      });
+      }, { postId, userId: uid(rk) });
     }
     const commentCount = int(0, 3);
     for (let c = 0; c < commentCount; c++) {
@@ -402,7 +412,7 @@ async function main() {
     const rsvpDefs: [string, string][] = [[e.host, "going"], ["maya", "going"], ["leo", "interested"], ["priya", "going"]];
     for (const [u, status] of rsvpDefs) {
       if (u === e.host && status === "going") continue; // host counted below via goingCount seed
-      await upsert(EventRsvp as never, `rsvp:${e.key}:${u}`, { eventId: eid, userId: uid(u), status });
+      await upsert(EventRsvp as never, `rsvp:${e.key}:${u}`, { eventId: eid, userId: uid(u), status }, { eventId: eid, userId: uid(u) });
     }
     const going = await EventRsvp.countDocuments({ eventId: eid, status: "going" });
     const interested = await EventRsvp.countDocuments({ eventId: eid, status: "interested" });

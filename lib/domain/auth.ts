@@ -12,7 +12,7 @@ export async function registerUser(email: string, password: string, name: string
   const existing = await User.findOne({ email }).select("_id").lean();
   if (existing) throw conflict("An account with this email already exists");
   const passwordHash = await hashPassword(password);
-  const user = await User.create({ email, password: undefined, passwordHash, name });
+  const user = await User.create({ email, passwordHash, name });
   await UserSettings.create({ userId: user._id });
   publish({ type: "user.registered", entity: "user", entityId: String(user._id) });
   return toPublicUser(user.toObject() as never);

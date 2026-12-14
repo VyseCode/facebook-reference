@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 export const REACTION_TYPES = ["like", "love", "haha", "wow", "sad", "angry"] as const;
 export type ReactionType = (typeof REACTION_TYPES)[number];
@@ -36,5 +36,5 @@ postSchema.index({ groupId: 1, createdAt: -1, _id: -1 });
 postSchema.index({ audience: 1, createdAt: -1, _id: -1 });
 postSchema.index({ text: "text" });
 
-export type PostDoc = InferSchemaType<typeof postSchema>;
+export type PostDoc = InferSchemaType<typeof postSchema> & { _id: Types.ObjectId };
 export const Post = ((models.Post as Model<PostDoc>) ?? model<PostDoc>("Post", postSchema)) as Model<PostDoc>;

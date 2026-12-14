@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 const chatSchema = new Schema(
   {
@@ -12,5 +12,5 @@ const chatSchema = new Schema(
 
 chatSchema.index({ participants: 1, lastMessageAt: -1 });
 
-export type ChatDoc = InferSchemaType<typeof chatSchema>;
+export type ChatDoc = InferSchemaType<typeof chatSchema> & { _id: Types.ObjectId };
 export const Chat = ((models.Chat as Model<ChatDoc>) ?? model<ChatDoc>("Chat", chatSchema)) as Model<ChatDoc>;

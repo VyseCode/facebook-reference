@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 export const LISTING_CATEGORIES = ["Vehicles", "Electronics", "Home & Garden", "Clothing", "Books & Media", "Sports", "Toys & Games", "Other"] as const;
 
@@ -24,5 +24,5 @@ listingSchema.index({ category: 1, createdAt: -1, _id: -1 });
 listingSchema.index({ priceMinor: 1, createdAt: -1 });
 listingSchema.index({ title: "text", description: "text" });
 
-export type ListingDoc = InferSchemaType<typeof listingSchema>;
+export type ListingDoc = InferSchemaType<typeof listingSchema> & { _id: Types.ObjectId };
 export const Listing = ((models.Listing as Model<ListingDoc>) ?? model<ListingDoc>("Listing", listingSchema)) as Model<ListingDoc>;

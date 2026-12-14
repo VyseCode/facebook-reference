@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 const commentSchema = new Schema(
   {
@@ -14,5 +14,5 @@ const commentSchema = new Schema(
 
 commentSchema.index({ postId: 1, createdAt: 1, _id: 1 });
 
-export type CommentDoc = InferSchemaType<typeof commentSchema>;
+export type CommentDoc = InferSchemaType<typeof commentSchema> & { _id: Types.ObjectId };
 export const Comment = ((models.Comment as Model<CommentDoc>) ?? model<CommentDoc>("Comment", commentSchema)) as Model<CommentDoc>;

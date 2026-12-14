@@ -47,7 +47,7 @@ export async function hydratePosts(viewerId: string, posts: PostDoc[], friendIds
   const [reactions, saved, groupIds] = await Promise.all([
     Reaction.find({ postId: { $in: ids }, userId: viewerId }).select("postId type").lean(),
     SavedItem.find({ userId: viewerId, kind: "post", refId: { $in: ids } }).select("refId").lean(),
-    Group.find({ _id: { $in: posts.filter((p) => p.groupId).map((p) => p.groupId) } }).select("_id name").lean(),
+    Group.find({ _id: { $in: posts.filter((p) => p.groupId).map((p) => p.groupId as Types.ObjectId) } }).select("_id name").lean(),
   ]);
   const myReaction = new Map(reactions.map((r) => [String(r.postId), r.type as string]));
   const savedSet = new Set(saved.map((s) => String(s.refId)));
@@ -152,10 +152,10 @@ export async function createPost(viewerId: string, input: {
     authorId: new Types.ObjectId(viewerId),
     authorName: author.name,
     text: input.text,
-    mediaKind: input.mediaKind,
+    mediaKind: input.mediaKind as "none" | "photo" | "video",
     mediaHue: input.mediaHue ?? 210,
     mediaLabel: input.mediaLabel,
-    audience: groupId ? "public" : input.audience,
+    audience: (groupId ? "public" : input.audience) as "public" | "friends" | "private",
     feeling: input.feeling,
     groupId,
     category: input.category ?? "",
@@ -225,7 +225,7 @@ export async function reactToPost(viewerId: string, postId: string, type: string
     await Post.updateOne({ _id: postId }, { $inc: { [COUNT_FIELD[existing.type]]: -1, [COUNT_FIELD[type]]: 1 } });
     await Reaction.updateOne({ _id: existing._id }, { $set: { type } });
   } else {
-    await Reaction.create({ postId: new Types.ObjectId(postId), userId: new Types.ObjectId(viewerId), type });
+    await Reaction.create({ postId: new Types.ObjectId(postId), userId: new Types.ObjectId(viewerId), type: type as "like" | "love" | "haha" | "wow" | "sad" | "angry" });
     await Post.updateOne({ _id: postId }, { $inc: { [COUNT_FIELD[type]]: 1 } });
     const me = await User.findById(viewerId).select("name").lean();
     await notify({ userId: String(post.authorId), actorId: viewerId, actorName: me?.name ?? "", type: "like", text: `${me?.name ?? "Someone"} reacted to your post`, link: `/posts/${postId}` });
@@ -314,7 +314,7 @@ export async function sharePost(viewerId: string, postId: string, text: string, 
     authorName: me?.name ?? "",
     text,
     mediaKind: "none",
-    audience,
+    audience: audience as "public" | "friends" | "private",
     sharedFromId: new Types.ObjectId(postId),
   });
   await Post.updateOne({ _id: postId }, { $inc: { shareCount: 1 } });

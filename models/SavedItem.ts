@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 const savedItemSchema = new Schema(
   {
@@ -12,5 +12,5 @@ const savedItemSchema = new Schema(
 savedItemSchema.index({ userId: 1, kind: 1, refId: 1 }, { unique: true });
 savedItemSchema.index({ userId: 1, kind: 1, createdAt: -1 });
 
-export type SavedItemDoc = InferSchemaType<typeof savedItemSchema>;
+export type SavedItemDoc = InferSchemaType<typeof savedItemSchema> & { _id: Types.ObjectId };
 export const SavedItem = ((models.SavedItem as Model<SavedItemDoc>) ?? model<SavedItemDoc>("SavedItem", savedItemSchema)) as Model<SavedItemDoc>;

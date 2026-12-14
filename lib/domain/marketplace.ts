@@ -69,7 +69,7 @@ export async function listListings(viewerId: string, opts: { q?: string; categor
     filter._id = { $in: saved.map((s) => s.refId) };
     docs = (await Listing.find(filter).sort({ createdAt: -1 }).limit(100).lean()) as never[];
   } else {
-    const sort: Record<string, number> = opts.sort === "price_asc" ? { priceMinor: 1, createdAt: -1 } : opts.sort === "price_desc" ? { priceMinor: -1, createdAt: -1 } : { createdAt: -1, _id: -1 };
+    const sort = (opts.sort === "price_asc" ? { priceMinor: 1, createdAt: -1 } : opts.sort === "price_desc" ? { priceMinor: -1, createdAt: -1 } : { createdAt: -1, _id: -1 }) as Record<string, 1 | -1>;
     docs = (await Listing.find(filter).sort(sort).limit(60).lean()) as never[];
   }
   const savedSet = await savedSetFor(viewerId, docs.map((d) => String(d._id)));
@@ -89,8 +89,8 @@ export async function createListing(viewerId: string, input: {
     title: input.title,
     description: input.description,
     priceMinor: Math.round(input.price * 100),
-    category: input.category,
-    condition: input.condition,
+    category: input.category as typeof LISTING_CATEGORIES[number],
+    condition: input.condition as "New" | "Like new" | "Good" | "Fair",
     hue: input.hue ?? 210,
     location: input.location,
   });
@@ -140,7 +140,7 @@ export async function createSavedSearch(viewerId: string, input: { query: string
   const doc = await SavedSearch.create({
     userId: new Types.ObjectId(viewerId),
     query: input.query,
-    category: input.category,
+    category: input.category as typeof LISTING_CATEGORIES[number],
     maxPriceMinor: input.maxPrice ? Math.round(input.maxPrice * 100) : 0,
   });
   return { id: String(doc._id), query: doc.query, category: doc.category, maxPriceMinor: doc.maxPriceMinor, createdAt: new Date(doc.createdAt).toISOString() };

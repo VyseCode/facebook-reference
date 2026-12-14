@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 const groupSchema = new Schema(
   {
@@ -18,5 +18,5 @@ const groupSchema = new Schema(
 groupSchema.index({ createdAt: -1, _id: -1 });
 groupSchema.index({ name: "text", description: "text" });
 
-export type GroupDoc = InferSchemaType<typeof groupSchema>;
+export type GroupDoc = InferSchemaType<typeof groupSchema> & { _id: Types.ObjectId };
 export const Group = ((models.Group as Model<GroupDoc>) ?? model<GroupDoc>("Group", groupSchema)) as Model<GroupDoc>;

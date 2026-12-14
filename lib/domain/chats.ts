@@ -14,7 +14,7 @@ export async function openOrCreateChat(viewerId: string, otherUserId: string): P
   if (viewerId === otherUserId) throw badRequest("You cannot chat with yourself");
   const other = await User.findById(otherUserId).select("_id name avatarHue").lean();
   if (!other) throw notFound("User not found");
-  let chat = await Chat.findOne({ participants: { $all: [viewerId, otherUserId] }, participants: { $size: 2 } }).lean();
+  let chat = await Chat.findOne({ participants: { $all: [viewerId, otherUserId], $size: 2 } }).lean();
   if (!chat) {
     const created = await Chat.create({ participants: [new Types.ObjectId(viewerId), new Types.ObjectId(otherUserId)] });
     chat = created.toObject();

@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 const hiddenPostSchema = new Schema(
   {
@@ -10,5 +10,5 @@ const hiddenPostSchema = new Schema(
 
 hiddenPostSchema.index({ userId: 1, postId: 1 }, { unique: true });
 
-export type HiddenPostDoc = InferSchemaType<typeof hiddenPostSchema>;
+export type HiddenPostDoc = InferSchemaType<typeof hiddenPostSchema> & { _id: Types.ObjectId };
 export const HiddenPost = ((models.HiddenPost as Model<HiddenPostDoc>) ?? model<HiddenPostDoc>("HiddenPost", hiddenPostSchema)) as Model<HiddenPostDoc>;

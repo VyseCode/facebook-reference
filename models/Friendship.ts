@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 const friendshipSchema = new Schema(
   {
@@ -16,5 +16,5 @@ friendshipSchema.index({ userA: 1, userB: 1 }, { unique: true });
 friendshipSchema.index({ userB: 1, status: 1, createdAt: -1 });
 friendshipSchema.index({ userA: 1, status: 1, createdAt: -1 });
 
-export type FriendshipDoc = InferSchemaType<typeof friendshipSchema>;
+export type FriendshipDoc = InferSchemaType<typeof friendshipSchema> & { _id: Types.ObjectId };
 export const Friendship = ((models.Friendship as Model<FriendshipDoc>) ?? model<FriendshipDoc>("Friendship", friendshipSchema)) as Model<FriendshipDoc>;

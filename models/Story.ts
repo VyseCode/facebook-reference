@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 const storySchema = new Schema(
   {
@@ -16,5 +16,5 @@ const storySchema = new Schema(
 storySchema.index({ authorId: 1, createdAt: -1 });
 storySchema.index({ expiresAt: 1 });
 
-export type StoryDoc = InferSchemaType<typeof storySchema>;
+export type StoryDoc = InferSchemaType<typeof storySchema> & { _id: Types.ObjectId };
 export const Story = ((models.Story as Model<StoryDoc>) ?? model<StoryDoc>("Story", storySchema)) as Model<StoryDoc>;

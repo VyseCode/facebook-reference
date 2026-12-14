@@ -33,7 +33,7 @@ export async function notify(opts: {
     userId: new Types.ObjectId(opts.userId),
     actorId: opts.actorId ? new Types.ObjectId(opts.actorId) : null,
     actorName: opts.actorName ?? "",
-    type: opts.type,
+    type: opts.type as "like" | "comment" | "share" | "friend_request" | "friend_accept" | "group_post" | "message" | "event_rsvp" | "birthday" | "marketplace_match",
     text: opts.text,
     link: opts.link ?? "",
   });

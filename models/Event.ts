@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 const eventSchema = new Schema(
   {
@@ -19,5 +19,5 @@ const eventSchema = new Schema(
 eventSchema.index({ startsAt: 1, _id: 1 });
 eventSchema.index({ title: "text", description: "text" });
 
-export type EventDoc = InferSchemaType<typeof eventSchema>;
+export type EventDoc = InferSchemaType<typeof eventSchema> & { _id: Types.ObjectId };
 export const EventModel = ((models.Event as Model<EventDoc>) ?? model<EventDoc>("Event", eventSchema)) as Model<EventDoc>;

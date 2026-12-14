@@ -14,7 +14,7 @@ import { clampLimit, cursorFilter, decodeCursor, encodeCursor } from "../paginat
 import type { GroupDTO } from "./types";
 
 async function toGroupDTO(g: Record<string, unknown>, viewerId: string): Promise<GroupDTO> {
-  const member = await GroupMember.findOne({ groupId: g._id, userId: viewerId }).select("role").lean();
+  const member = await GroupMember.findOne({ groupId: g._id as never, userId: viewerId as never }).select("role").lean();
   return {
     id: String(g._id),
     name: String(g.name),
@@ -53,7 +53,7 @@ export async function createGroup(viewerId: string, input: { name: string; descr
     name: input.name,
     description: input.description,
     rules: input.rules,
-    privacy: input.privacy,
+    privacy: input.privacy as "public" | "private",
     hue: input.hue ?? 210,
     ownerId: new Types.ObjectId(viewerId),
     memberCount: 1,
@@ -150,10 +150,10 @@ export async function createGroupPost(viewerId: string, groupId: string, input: 
     authorId: new Types.ObjectId(viewerId),
     authorName: me?.name ?? "",
     text: input.text,
-    mediaKind: input.mediaKind,
+    mediaKind: input.mediaKind as "none" | "photo" | "video",
     mediaHue: input.mediaHue ?? 210,
     mediaLabel: input.mediaLabel,
-    audience: "public",
+    audience: "public" as const,
     feeling: input.feeling,
     groupId: new Types.ObjectId(groupId),
   });

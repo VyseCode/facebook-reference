@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { model, models, Schema, Types, type InferSchemaType, type Model } from "mongoose";
 
 const userSettingsSchema = new Schema(
   {
@@ -14,5 +14,5 @@ const userSettingsSchema = new Schema(
   { timestamps: true, strict: true }
 );
 
-export type UserSettingsDoc = InferSchemaType<typeof userSettingsSchema>;
+export type UserSettingsDoc = InferSchemaType<typeof userSettingsSchema> & { _id: Types.ObjectId };
 export const UserSettings = ((models.UserSettings as Model<UserSettingsDoc>) ?? model<UserSettingsDoc>("UserSettings", userSettingsSchema)) as Model<UserSettingsDoc>;

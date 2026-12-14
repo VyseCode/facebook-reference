@@ -6,6 +6,7 @@ const reactionSchema = new Schema(
     postId: { type: Schema.Types.ObjectId, ref: "Post", required: true },
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     type: { type: String, enum: REACTION_TYPES, required: true },
+    seedKey: { type: String, unique: true, sparse: true },
   },
   { timestamps: true, strict: true }
 );

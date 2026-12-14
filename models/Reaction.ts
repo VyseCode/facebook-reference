@@ -1,0 +1,17 @@
+import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import { REACTION_TYPES } from "./Post";
+
+const reactionSchema = new Schema(
+  {
+    postId: { type: Schema.Types.ObjectId, ref: "Post", required: true },
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    type: { type: String, enum: REACTION_TYPES, required: true },
+  },
+  { timestamps: true, strict: true }
+);
+
+reactionSchema.index({ postId: 1, userId: 1 }, { unique: true });
+reactionSchema.index({ postId: 1, type: 1 });
+
+export type ReactionDoc = InferSchemaType<typeof reactionSchema>;
+export const Reaction = ((models.Reaction as Model<ReactionDoc>) ?? model<ReactionDoc>("Reaction", reactionSchema)) as Model<ReactionDoc>;

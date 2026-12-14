@@ -37,7 +37,7 @@ export default function WatchPage() {
     }
   }, [category]);
 
-  useEffect(() => { void loadFirst(); }, [loadFirst]);
+  useEffect(() => { let cancelled = false; const t = setTimeout(() => { if (!cancelled) void loadFirst(); }, 0); return () => { cancelled = true; clearTimeout(t); }; }, [loadFirst]);
 
   const loadMore = useCallback(async () => {
     if (!cursor || loadingMore) return;

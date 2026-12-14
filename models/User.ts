@@ -13,6 +13,7 @@ const userSchema = new Schema(
     birthday: { type: String, default: "", maxlength: 10 }, // MM-DD
     joinedAt: { type: Date, default: Date.now },
     lastActiveAt: { type: Date, default: Date.now },
+    tokenVersion: { type: Number, default: 0, min: 0 },
     seedKey: { type: String, unique: true, sparse: true },
   },
   { timestamps: true, strict: true }

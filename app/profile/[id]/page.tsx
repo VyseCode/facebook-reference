@@ -58,17 +58,19 @@ export default function ProfilePage() {
     }
   }, [userId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { let cancelled = false; const t = setTimeout(() => { if (!cancelled) void load(); }, 0); return () => { cancelled = true; clearTimeout(t); }; }, [load]);
 
   useEffect(() => {
-    if (profile) {
+    if (!profile) return;
+    const t = setTimeout(() => {
       setName(profile.user.name);
       setBio(profile.user.bio);
       setCity(profile.user.city);
       setWork(profile.user.work);
       setBirthday(profile.user.birthday);
       setCoverHue(profile.user.coverHue);
-    }
+    }, 0);
+    return () => clearTimeout(t);
   }, [profile]);
 
   async function saveProfile() {

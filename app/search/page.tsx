@@ -44,7 +44,7 @@ function SearchInner() {
     }
   }, [q]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { let cancelled = false; const t = setTimeout(() => { if (!cancelled) void load(); }, 0); return () => { cancelled = true; clearTimeout(t); }; }, [load]);
 
   if (q.trim().length < 2) {
     return (

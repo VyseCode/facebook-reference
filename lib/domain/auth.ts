@@ -15,7 +15,7 @@ export async function registerUser(email: string, password: string, name: string
   const user = await User.create({ email, passwordHash, name });
   await UserSettings.create({ userId: user._id });
   publish({ type: "user.registered", entity: "user", entityId: String(user._id) });
-  return toPublicUser(user.toObject() as never);
+  return { ...toPublicUser(user.toObject() as never), tokenVersion: user.tokenVersion ?? 0 };
 }
 
 export async function loginUser(email: string, password: string) {
@@ -26,7 +26,7 @@ export async function loginUser(email: string, password: string) {
   if (!ok) throw unauthorized("Invalid email or password");
   await User.updateOne({ _id: user._id }, { $set: { lastActiveAt: new Date() } });
   publish({ type: "user.logged_in", entity: "user", entityId: String(user._id) });
-  return toPublicUser(user as never);
+  return { ...toPublicUser(user as never), tokenVersion: user.tokenVersion ?? 0 };
 }
 
 export async function getMe(userId: string) {

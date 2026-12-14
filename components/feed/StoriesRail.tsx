@@ -28,7 +28,7 @@ export function StoriesRail({ currentUser }: { currentUser: { id: string; name: 
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { let cancelled = false; const t = setTimeout(() => { if (!cancelled) void load(); }, 0); return () => { cancelled = true; clearTimeout(t); }; }, [load]);
 
   async function openStory(s: StoryDTO) {
     setViewer(s);

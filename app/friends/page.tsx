@@ -37,7 +37,7 @@ export default function FriendsPage() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { let cancelled = false; const t = setTimeout(() => { if (!cancelled) void load(); }, 0); return () => { cancelled = true; clearTimeout(t); }; }, [load]);
 
   async function act(id: string, fn: () => Promise<unknown>, okMsg: string) {
     setBusyId(id);

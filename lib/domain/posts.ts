@@ -271,10 +271,10 @@ export async function addComment(viewerId: string, postId: string, text: string,
   await Post.updateOne({ _id: postId }, { $inc: { commentCount: 1 } });
   await notify({ userId: String(post.authorId), actorId: viewerId, actorName: me?.name ?? "", type: "comment", text: `${me?.name ?? "Someone"} commented on your post`, link: `/posts/${postId}` });
   publish({ type: "comment.created", entity: "comment", entityId: String(comment._id), actorId: viewerId });
-  return toCommentDTO(comment.toObject(), viewerId);
+  return toCommentDTO(comment.toObject());
 }
 
-export function toCommentDTO(c: Record<string, unknown>, _viewerId?: string): CommentDTO {
+export function toCommentDTO(c: Record<string, unknown>): CommentDTO {
   return {
     id: String(c._id),
     postId: String(c.postId),

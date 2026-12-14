@@ -15,16 +15,16 @@ export async function verifyPassword(pw: string, hash: string): Promise<boolean>
   return bcrypt.compare(pw, hash);
 }
 
-export async function signToken(userId: string): Promise<string> {
-  return new SignJWT({ sub: userId })
+export async function signToken(userId: string, tokenVersion = 0): Promise<string> {
+  return new SignJWT({ sub: userId, tv: tokenVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
     .sign(new TextEncoder().encode(getEnv().JWT_SECRET));
 }
 
-export async function setSessionCookie(userId: string) {
-  const token = await signToken(userId);
+export async function setSessionCookie(userId: string, tokenVersion = 0) {
+  const token = await signToken(userId, tokenVersion);
   const jar = await cookies();
   jar.set(COOKIE_NAME, token, {
     httpOnly: true,
@@ -43,10 +43,27 @@ export async function clearSessionCookie() {
 export async function verifyToken(token: string): Promise<string | null> {
   try {
     const { payload } = await jwtVerify(token, new TextEncoder().encode(getEnv().JWT_SECRET));
-    return typeof payload.sub === "string" ? payload.sub : null;
+    if (typeof payload.sub !== "string") return null;
+    // Server-side revocation: logout bumps tokenVersion, invalidating old cookies.
+    const { connectDB } = await import("./db");
+    const { User } = await import("../models/User");
+    await connectDB();
+    const user = await User.findById(payload.sub).select("tokenVersion").lean();
+    if (!user) return null;
+    const tv = typeof payload.tv === "number" ? payload.tv : 0;
+    if (tv !== (user.tokenVersion ?? 0)) return null;
+    return payload.sub;
   } catch {
     return null;
   }
+}
+
+export async function bumpTokenVersion(userId: string): Promise<number> {
+  const { connectDB } = await import("./db");
+  const { User } = await import("../models/User");
+  await connectDB();
+  const updated = await User.findByIdAndUpdate(userId, { $inc: { tokenVersion: 1 } }, { new: true }).select("tokenVersion").lean();
+  return updated?.tokenVersion ?? 0;
 }
 
 export async function getSessionUserId(): Promise<string | null> {

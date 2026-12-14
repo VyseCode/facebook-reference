@@ -46,9 +46,10 @@ export function TopNav({ user }: { user: PublicUser }) {
   }, []);
 
   useEffect(() => {
-    void pollBadges();
+    let cancelled = false;
+    const kickoff = setTimeout(() => { if (!cancelled) void pollBadges(); }, 0);
     const t = setInterval(() => void pollBadges(), 20000);
-    return () => clearInterval(t);
+    return () => { cancelled = true; clearTimeout(kickoff); clearInterval(t); };
   }, [pollBadges, pathname]);
 
   useEffect(() => {
@@ -60,7 +61,7 @@ export function TopNav({ user }: { user: PublicUser }) {
   }, []);
 
   useEffect(() => {
-    if (query.trim().length < 2) { setHits(null); return; }
+    if (query.trim().length < 2) { const t0 = setTimeout(() => setHits(null), 0); return () => clearTimeout(t0); }
     const t = setTimeout(async () => {
       try {
         const { data } = await apiGet<SearchHit>(`/api/search?q=${encodeURIComponent(query.trim())}&type=all`);

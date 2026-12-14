@@ -58,7 +58,7 @@ export default function MarketplacePage() {
     }
   }, [q, category, sort, savedOnly]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { let cancelled = false; const t = setTimeout(() => { if (!cancelled) void load(); }, 0); return () => { cancelled = true; clearTimeout(t); }; }, [load]);
 
   async function toggleSave(l: ListingDTO) {
     try {

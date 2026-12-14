@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   try {
     const body = loginSchema.parse(await req.json());
     const user = await loginUser(body.email, body.password);
-    await setSessionCookie(user.id);
+    await setSessionCookie(user.id, user.tokenVersion);
     return ok({ user });
   } catch (err) {
     return handleError(err);

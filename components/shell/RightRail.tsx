@@ -27,7 +27,8 @@ export function RightRail() {
   const load = useCallback(async () => {
     try {
       const { data } = await apiGet<{ friends: FriendDTO[] }>("/api/friends");
-      setContacts(data.friends);
+      const nowMs = Date.now();
+      setContacts(data.friends.map((f) => ({ ...f, online: nowMs - new Date(f.lastActiveAt).getTime() < 15 * 60 * 1000 })));
     } catch { setContacts([]); }
     try {
       const { data } = await apiGet<Birthday[]>("/api/birthdays");
@@ -35,7 +36,7 @@ export function RightRail() {
     } catch { setBirthdays([]); }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { let cancelled = false; const t = setTimeout(() => { if (!cancelled) void load(); }, 0); return () => { cancelled = true; clearTimeout(t); }; }, [load]);
 
   async function openChat(userId: string) {
     try {
@@ -110,7 +111,7 @@ export function RightRail() {
         ) : (
           <ul className="flex flex-col">
             {visible.map((c) => {
-              const online = Date.now() - new Date(c.lastActiveAt).getTime() < 15 * 60 * 1000;
+              const online = c.online ?? false;
               return (
                 <li key={c.id}>
                   <button onClick={() => void openChat(c.id)} className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-bg-hover" aria-label={`Chat with ${c.name}`}>

@@ -151,7 +151,10 @@ async function upsert<T extends Record<string, unknown>>(model: { updateOne: (f:
     const set: Record<string, unknown> = {};
     if (createdAt) set.createdAt = createdAt;
     if (updatedAt) set.updatedAt = updatedAt;
-    await model.updateOne({ seedKey }, { $set: set });
+    // Bypass Mongoose timestamps (which overwrite createdAt on update) via the raw driver.
+    const collName = (model as unknown as { modelName: string }).modelName.toLowerCase() + "s";
+    const { default: mongoose } = await import("mongoose");
+    await mongoose.connection.collection(collName).updateOne({ seedKey }, { $set: set });
   }
   const found = await model.findOne({ seedKey }).lean();
   return found as T;

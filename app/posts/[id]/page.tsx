@@ -30,7 +30,7 @@ export default function PostDetailPage() {
     }
   }, [params.id]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { let cancelled = false; const t = setTimeout(() => { if (!cancelled) void load(); }, 0); return () => { cancelled = true; clearTimeout(t); }; }, [load]);
 
   if (loading) return <div className="mx-auto max-w-[590px]"><PostSkeleton /></div>;
   if (error || !post) return <div className="mx-auto max-w-[590px]"><ErrorState message={error || "Post not found"} onRetry={() => void load()} /></div>;

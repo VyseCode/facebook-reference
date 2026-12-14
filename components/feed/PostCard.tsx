@@ -11,7 +11,7 @@ import { apiPost, apiPatch, apiDelete } from "@/lib/api-client";
 import { timeAgo, formatCount } from "@/lib/format";
 import {
   DotsIcon, ThumbIcon, CommentIcon, ShareIcon, GlobeIcon, LockIcon, UsersIcon,
-  HeartIcon, EyeOffIcon, SavedIcon, EditIcon, TrashIcon, InfoIcon, XIcon,
+  EyeOffIcon, SavedIcon, EditIcon, TrashIcon, InfoIcon, XIcon,
 } from "@/components/icons";
 
 const REACTIONS: { type: string; label: string; color: string; emoji: string }[] = [
